@@ -15,7 +15,9 @@ These are proposed compatibility families. P00 records exact supported patch ver
 | OpenSearch | 3.x, single node | Second full-text implementation |
 | Monitoring profile | Prometheus 3, Grafana 12, Loki 3, Jaeger 2, OpenTelemetry Go SDK 1.x | Metrics, logs and traces |
 
-Use supported patches at bootstrap and document deviations. Serial startup on a 16 GB developer laptop is preferable to swapping. Start with five workers and one active crawl. Run OpenSearch separately from heavy monitoring if necessary. Use one local disk volume for immutable bodies and separate volumes per index. A single laptop cannot demonstrate host-level high availability.
+P00.1 verified Go 1.26.12, Node 24.24.0, npm 11.21.3, React 19.3.1, TypeScript 5.9.3 and Vite 7.3.8. The installed Compose CLI reports v5.0.2. Service compatibility will be tested in P00.2. See the [local setup](../README.md) and [verification history](tasks.md#verification-history).
+
+Serial startup on a 16 GB developer laptop is preferable to swapping. Start with five workers and one active crawl. Run OpenSearch separately from heavy monitoring if necessary. Use one local disk volume for immutable bodies and separate volumes per index. A single laptop cannot demonstrate host-level high availability.
 
 ## Proposed repository layout
 

@@ -1,8 +1,12 @@
 # Session handoff
 
-**Last update** · 2026-12-29 · Planning package prepared. No application milestone verified.
+**Last update** · 2026-12-30 · P00.1 verified locally on main. The renamed documentation was published at `a8dc200`.
 
-**Next** · P00.1. Inspect existing manifests, repository status and installed tools before creating files. The interrupted setup in the original scratch workspace initialized Go module khooj, go.sum and an npm package under ui/ with dependencies. No Go or React application was implemented there. These manifests are outside this documentation archive. A fresh recipient may have only the planning files.
+**Next** · P00.2. Define loopback-only Compose services and profiles, a local control token and a migration runner. Validate Compose and run migrations twice against a disposable database. Expect zero new changes on the second run.
+
+The checkout started with no manifests. Added a standard-library Go API under cmd/api, a locked React TypeScript shell under ui, and local setup instructions in the [README](../README.md). The [health endpoint](api.md#process-health) reports process health only. No go.sum is needed until an external module is added.
+
+[Verification history](tasks.md#verification-history) records the build, tests, vet and browser checks. The Windows host lacks a C compiler, so the race check ran successfully in Linux Docker. Compose configuration is pending P00.2. No open defects. The test servers were stopped.
 
 ## Decisions to preserve
 
@@ -17,7 +21,7 @@
 
 ## Completed milestones
 
-Planning documents only. Use tasks.md for individual checks. Append verified phase ID, date and report link here after each phase closes.
+No phase has closed yet. Use tasks.md for individual checks. Append verified phase ID, date and report link here after each phase closes.
 
 ## Replace the handoff at session end
 

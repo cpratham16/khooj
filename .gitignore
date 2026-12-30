@@ -1,0 +1,22 @@
+# Project-local toolchains and generated builds
+/.tools/
+/bin/
+/api
+/api.exe
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.test
+*.out
+*.log
+
+# Local configuration, credentials and crawl state
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+/secrets/
+/data/
+/reports/

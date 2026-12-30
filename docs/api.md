@@ -2,6 +2,10 @@
 
 Use same-origin JSON under /api/v1. Require local bearer authorization for controls and private job data. Health probes return minimal status. Time is UTC ISO 8601, durations are milliseconds, sizes are bytes. UUIDs are strings. Examples are illustrative. Use an Idempotency-Key header on create, clone and refresh. Repeated identical input returns the original job. Different input with the same key returns 409.
 
+## Process health
+
+`GET /api/v1/health` returns HTTP 200 with `{"status":"ok"}` and no credentials. It checks that the HTTP process can respond. Dependency readiness is planned for P00.3.
+
 ## Create a mixed job
 
 POST /api/v1/jobs → 201. This is a payload example, not permission to crawl these sites. Recheck policy for each origin.

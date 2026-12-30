@@ -1,17 +1,17 @@
 # Implementation tracker
 
-**Start with P00.1.** This ledger owns progress. The [plan](implementation-plan.md) defines the acceptance checks. Do not update a second percentage manually.
+This ledger owns progress. The [plan](implementation-plan.md) defines the acceptance checks. Do not update a second percentage manually.
 
 - `[ ]` open, `[x]` verified. For active or blocked work keep the box open and set **Current** below. Only one active task at a time.
 - Append a verification row per check. Include a test name, exact command, observed result and evidence location. A pass needs real output. If a regression reopens a task, untick it, link a bug and preserve earlier evidence.
 - Close a phase when its three tasks pass and all blocking defects are closed. Progress equals verified boxes divided by 30. Record milestone dates in memory.md.
 - At session end update Current, bugs and the handoff. If the plan changes, keep IDs stable and adjust the denominator.
 
-**Current** · Ready · P00.1 · Inspect the checkout, toolchains and existing manifests.
+**Current** · Ready · P00.2 · Bootstrap local infrastructure.
 
 ## P00 · Foundation and reproducible setup
 
-- [ ] P00.1 · Inspect existing files and pin the toolchain
+- [x] P00.1 · Inspect existing files and pin the toolchain
 - [ ] P00.2 · Bootstrap local infrastructure
 - [ ] P00.3 · Establish the verification loop
 
@@ -73,5 +73,14 @@
 
 | Date | Task | Exact command or reproduction | Observed result | Evidence path or revision | Verdict |
 |---|---|---|---|---|---|
-
-No application checks recorded yet. Use PASS, FAIL or SKIPPED with a reason. Keep raw reports under reports/ and link only sanitized summaries.
+| 2026-12-30 | P00.1 | `git status --short --branch` after initial docs commit | Clean main, 15 documents, no existing manifests | `a8dc200` | PASS |
+| 2026-12-30 | P00.1 | `go version`, `node --version`, `npm.cmd --version`, `docker compose version` | Go 1.26.12 windows/amd64, Node v24.24.0, npm 11.21.3, Compose v5.0.2 | [Setup](../README.md) | PASS |
+| 2026-12-30 | P00.1 | `go test ./... -v` | TestHealth passed, HTTP 200 and minimal JSON | [Health test](../cmd/api/main_test.go) | PASS |
+| 2026-12-30 | P00.1 | `go vet ./...` and `go build -o .tools/api.exe ./cmd/api` | Both exited 0 | [API](../cmd/api/main.go) | PASS |
+| 2026-12-30 | P00.1 | `npm.cmd --prefix ui ci --no-fund` | 96 packages installed from lockfile, 0 vulnerabilities reported | [Lockfile](../ui/package-lock.json) | PASS |
+| 2026-12-30 | P00.1 | `npm.cmd --prefix ui run test` | Empty index view test passed | [UI test](../ui/src/App.test.tsx) | PASS |
+| 2026-12-30 | P00.1 | `npm.cmd --prefix ui run build` | TypeScript passed, Vite produced HTML, CSS and JS in ui/dist | [Build script](../ui/package.json) | PASS |
+| 2026-12-30 | P00.1 | Open Search in Chrome at 1440×900 and 390×844. Check Diagnostics with API stopped, then started. | No horizontal overflow. Mobile menu opened. Check reported unavailable, then responding. | [Run locally](../README.md#run-locally) | PASS |
+| 2026-12-30 | P00.1 | `go test -race ./...` on Windows | CGO disabled, no C compiler on PATH | [Setup](../README.md#verify) | SKIPPED |
+| 2026-12-30 | P00.1 | `docker run --rm --network none --mount "type=bind,src=$PWD\cmd,dst=/src/cmd,readonly" --mount "type=bind,src=$PWD\go.mod,dst=/src/go.mod,readonly" -w /src golang:1.26.12-bookworm go test -race ./...` | Linux race test passed in 1.012s | [Health test](../cmd/api/main_test.go) | PASS |
+| 2026-12-30 | P00.1 | `docker compose config --quiet` | No compose.yaml until P00.2 | [P00.2](implementation-plan.md#p002--bootstrap-local-infrastructure) | SKIPPED |

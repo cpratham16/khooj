@@ -1,6 +1,6 @@
 # Khooj · project guide
 
-Unzip the archive at the project root, keeping the three agent files beside this folder. If the repository already has agent instructions, merge the new guidance into them and preserve existing rules. Keep the uppercase filename CLAUDE.md. This kit contains planning documents only.
+See the [root README](../README.md) to run the project. The [tracker](tasks.md) distinguishes verified features from the planned design.
 
 ## Read by task
 
@@ -19,11 +19,7 @@ Unzip the archive at the project root, keeping the three agent files beside this
 | [Benchmarks](benchmarks.md) | Repeatable test runs and result template |
 | [Shared rules](../AGENTS.md) | One source for [Claude](../CLAUDE.md) and [Gemini](../GEMINI.md) |
 
-## First coding session
-
-> Read the project rules, handoff and P00.1. Inspect the repository and existing manifests. Implement P00.1 only. Verify its exit check. Record the actual commands and results in the tracker, then leave the next task and any blocker in the handoff.
-
-## Later sessions
+## Coding sessions
 
 > Resume the current task in docs/tasks.md. Compare the handoff with the working tree. Reproduce any blocking bug first. Finish the next independently testable change, run its exit check and update the tracker, bugs and handoff. Do not claim unrun tests.
 

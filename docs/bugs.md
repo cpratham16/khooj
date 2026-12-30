@@ -1,6 +1,6 @@
 # Defect ledger
 
-No verified application defects have been recorded. Application behavior has not yet been tested. Planned failure drills belong in benchmarks.md until an observation contradicts an expectation.
+No verified application defects are open after the [P00.1 checks](tasks.md#verification-history). Planned failure drills belong in benchmarks.md until an observation contradicts an expectation.
 
 ## Triage
 
