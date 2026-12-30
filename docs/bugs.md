@@ -1,6 +1,6 @@
 # Defect ledger
 
-No verified application defects are open after the [P00.2 checks](tasks.md#verification-history). Planned failure drills belong in benchmarks.md until an observation contradicts an expectation.
+No verified application defects are open after the [P00.3 checks](tasks.md#verification-history). The planned service outages produced the expected readiness responses and recovered without an API restart.
 
 ## Triage
 

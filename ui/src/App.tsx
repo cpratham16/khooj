@@ -5,6 +5,8 @@ import {
 } from 'lucide-react'
 import { Diagnostics } from './features/Diagnostics'
 import { EmptySearch } from './features/EmptySearch'
+import { useHealth } from './features/health'
+import { StatusStrip } from './features/StatusStrip'
 
 const plannedViews = [
   ['Crawls', Globe], ['Graph', Network], ['Site report', FileChartColumn],
@@ -14,6 +16,7 @@ const plannedViews = [
 type View = 'Search' | 'Diagnostics'
 
 export function App() {
+  const status = useHealth()
   const [view, setView] = useState<View>('Search')
   const [open, setOpen] = useState(false)
 
@@ -48,7 +51,8 @@ export function App() {
           <h1>{view}</h1>
           <span><Laptop size={18} /> Local workspace</span>
         </header>
-        {view === 'Search' ? <EmptySearch /> : <Diagnostics />}
+        <StatusStrip health={status.health} />
+        {view === 'Search' ? <EmptySearch /> : <Diagnostics {...status} />}
       </main>
     </div>
   )

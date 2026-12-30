@@ -52,11 +52,50 @@ npm --prefix ui ci
 npm --prefix ui run dev
 ```
 
-Open [the dashboard](http://127.0.0.1:5173) and choose **Diagnostics → Check connection**. The dev server forwards the request to [the local health endpoint](http://127.0.0.1:8080/api/v1/health). Stop each process with Ctrl+C.
+Open [the dashboard](http://127.0.0.1:5173). The status strip checks [liveness](http://127.0.0.1:8080/api/v1/live) and [readiness](http://127.0.0.1:8080/api/v1/ready) through Vite. Choose **Diagnostics → Check connection** to refresh immediately. The dashboard also checks automatically every ten seconds. Stop each process with Ctrl+C.
 
 The [protected control check](docs/api.md#local-control-check) requires setup before API startup. Restart the API after generating credentials.
 
 ## Verify
+
+Run the following from the repository root after installing UI dependencies. The default script checks Go formatting, both Compose configurations, module integrity, vet, tests, builds and the Go race detector. It leaves running services alone.
+
+### Windows
+
+Use PowerShell 7 with Docker Desktop running Linux containers. The script runs the race detector in the Go 1.26.12 Bookworm image with networking disabled and read-only source and module mounts. Docker needs access to download the image on the first run.
+
+```powershell
+./scripts/verify.ps1
+```
+
+### Linux or WSL2
+
+Use a Linux checkout with Linux Go, Node, npm, PowerShell 7, a C compiler, cgo enabled and Docker Compose available in that environment. For WSL2 enable Docker Desktop integration. Avoid running overlapping stacks on the same loopback ports.
+
+```sh
+npm --prefix ui ci
+pwsh -NoProfile -File ./scripts/verify.ps1
+```
+
+### Live verification and recovery
+
+Start the dedicated local stack, migrate it and run the API as above. From a second terminal, choose the check you need. The recovery modes intentionally stop services in the current Compose project. Only use them when no other work relies on this stack.
+
+```powershell
+# Live API, credential checks, disposable database and Kafka authentication
+pwsh -NoProfile -File ./scripts/verify.ps1 -Integration
+
+# Also stop and restore each core service and all three together
+pwsh -NoProfile -File ./scripts/verify.ps1 -Recovery
+
+# Include the two optional services
+docker compose --profile search --profile monitoring up -d --wait
+pwsh -NoProfile -File ./scripts/verify.ps1 -Recovery -IncludeOptional
+```
+
+During an outage, liveness must stay at 200. A required service outage returns readiness 503 with the affected names. Both probes return 200 after recovery. Optional services are checked using Compose health and do not gate the core API. See the [probe contract](docs/api.md#process-health).
+
+### Individual checks
 
 ```sh
 go test ./...

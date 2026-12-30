@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/cpratham16/khooj/internal/health"
 	"github.com/cpratham16/khooj/internal/local"
 )
 
@@ -19,7 +20,7 @@ func main() {
 	}
 	server := &http.Server{
 		Addr:              "127.0.0.1:8080",
-		Handler:           handler(token),
+		Handler:           handler(token, health.Core()),
 		MaxHeaderBytes:    16 << 10,
 		ReadHeaderTimeout: 5 * time.Second,
 		WriteTimeout:      10 * time.Second,

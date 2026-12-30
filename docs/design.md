@@ -17,6 +17,8 @@ Use system sans-serif with Segoe UI on Windows. Use a system monospace face for 
 
 ## Views and interactions
 
+The dashboard status strip announces initial checks, readiness, unavailable dependencies and an offline API. When liveness succeeds but readiness is missing or malformed, show unknown service status. Diagnostics lists each required check with a text label and icon. Refresh automatically ten seconds after a check finishes or manually with Check connection.
+
 1. **New crawl.** Show Live web and Offline fixture as distinct options. Put full URL examples above a multiline field. Show valid seed and distinct host totals, per-line errors, scope and page presets before advanced controls. On Open web display “Links can lead to other websites.” Require focus terms only for focused mode.
 2. **Run.** Headline “40 of 100 URLs admitted”. Below it show unique documents, indexed per engine, skipped, failed and throughput. Do not imply 100% indexed when the crawler drains. Keep Pause and Cancel separate. Confirm cancellation and explain retained results.
 3. **Graph.** Start with at most 200 visible nodes. Aggregate larger sets by host, disclose sampled counts and allow expansion. Use a diamond for a seed, dotted outline for queued, spinner for fetching, check for indexed, triangle for retry and cross for failure. Provide the same data in a keyboard-accessible table. In the drawer show parent, status, duration, hash group and indexing state.

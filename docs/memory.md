@@ -1,12 +1,12 @@
 # Session handoff
 
-**Last update** · 2026-12-30 · P00.1 published on main at `a1c6c47`. P00.2 verified locally.
+**Last update** · 2026-12-30 · P00.2 published on main at `afc130d`. P00.3 verified locally.
 
-**Next** · P00.3. Add liveness, readiness, a dashboard status strip and a local verification script. Stop a test dependency and verify a useful readiness reason while liveness remains healthy, then verify recovery.
+**Next** · P01.1. Generate the deterministic 200-page and 20-page fixture presets. Verify identical manifest digests for the same seed and version, and reach all four topic roots without external DNS.
 
-The [README](../README.md) covers local setup and PowerShell checks. P00.2 added Compose services, setup credentials, the [control check](api.md#local-control-check), pgx migrations and Windows ACL protection. The local Khooj database is initialized. The five containers and test servers are stopped. Retain the existing secrets folder with the named volumes.
+The [README](../README.md) covers local setup, verification and opt-in outage tests. [Liveness and readiness](api.md#process-health) feed the dashboard status strip and Diagnostics. The local Khooj database is initialized. Retain the existing secrets folder with the named volumes.
 
-[Verification history](tasks.md#verification-history) includes the disposable database runs, API checks, Linux race test and advisory checks. [BUG-001](bugs.md#closed-defects) is closed. The check for application dependency readiness is pending P00.3.
+[Verification history](tasks.md#verification-history) includes all four API routes, individual and simultaneous outages, recovery, credential rejection, disposable database checks, Linux race tests and the dashboard. The Windows host ran Linux race tests in Docker. Native WSL2 execution was skipped. [BUG-001](bugs.md#closed-defects) remains closed.
 
 ## Decisions to preserve
 
@@ -21,7 +21,7 @@ The [README](../README.md) covers local setup and PowerShell checks. P00.2 added
 
 ## Completed milestones
 
-No phase has closed yet. Use tasks.md for individual checks. Append verified phase ID, date and report link here after each phase closes.
+- 2026-12-30 · P00 · Foundation and reproducible setup. [All three tasks verified](tasks.md#verification-history).
 
 ## Replace the handoff at session end
 

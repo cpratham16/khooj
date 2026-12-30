@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/json"
@@ -9,7 +10,7 @@ import (
 	"strings"
 )
 
-func handler(token string) http.Handler {
+func handler(token string, unavailable func(context.Context) []string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
@@ -22,7 +23,9 @@ func handler(token string) http.Handler {
 			return
 		}
 		path := r.URL.EscapedPath()
-		if path != "/api/v1/health" && path != "/api/v1/control/check" {
+		switch path {
+		case "/api/v1/health", "/api/v1/live", "/api/v1/ready", "/api/v1/control/check":
+		default:
 			problem(w, r, 404, "not_found", "Unknown endpoint.")
 			return
 		}
@@ -33,6 +36,24 @@ func handler(token string) http.Handler {
 		}
 		if r.URL.RawQuery != "" {
 			problem(w, r, 400, "invalid_query", "This endpoint takes no query parameters.")
+			return
+		}
+		if path == "/api/v1/ready" {
+			failed := append([]string{}, unavailable(r.Context())...)
+			if token == "" {
+				failed = append(failed, "controls")
+			}
+			status := "ready"
+			if len(failed) > 0 {
+				status = "degraded"
+				w.WriteHeader(http.StatusServiceUnavailable)
+			}
+			if r.Method != http.MethodHead {
+				json.NewEncoder(w).Encode(struct {
+					Status      string   `json:"status"`
+					Unavailable []string `json:"unavailable"`
+				}{status, failed})
+			}
 			return
 		}
 		body := `{"status":"ok"}`

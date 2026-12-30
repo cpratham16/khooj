@@ -52,7 +52,7 @@ func TestAccess(t *testing.T) {
 				configured = ""
 			}
 			w := httptest.NewRecorder()
-			handler(configured).ServeHTTP(w, r)
+			handler(configured, nil).ServeHTTP(w, r)
 			if w.Code != tc.status || w.Header().Get("Cache-Control") != "no-store" || w.Header().Get("X-Request-ID") == "" || w.Header().Get("Content-Type") != "application/json" || w.Header().Get("Access-Control-Allow-Origin") != "" || strings.Contains(w.Body.String(), token) {
 				t.Fatalf("unexpected response: %d %v %s", w.Code, w.Header(), w.Body.String())
 			}
@@ -81,7 +81,7 @@ func TestHead(t *testing.T) {
 		token := strings.Repeat("a", 64)
 		r.Header.Set("Authorization", "Bearer "+token)
 		w := httptest.NewRecorder()
-		handler(token).ServeHTTP(w, r)
+		handler(token, nil).ServeHTTP(w, r)
 		if w.Code != 200 || w.Body.Len() != 0 {
 			t.Errorf("HEAD %s: %d %s", path, w.Code, w.Body.String())
 		}

@@ -19,6 +19,10 @@ P00.1 verified Go 1.26.12, Node 24.24.0, npm 11.21.3, React 19.3.1, TypeScript 5
 
 Serial startup on a 16 GB developer laptop is preferable to swapping. Start with five workers and one active crawl. Run OpenSearch separately from heavy monitoring if necessary. Use one local disk volume for immutable bodies and separate volumes per index. A single laptop cannot demonstrate host-level high availability.
 
+## Health checks
+
+The Go API keeps liveness independent of the data plane. Readiness uses pgx for the initial schema and live collection check, go-redis for authenticated PING and franz-go for authenticated Kafka metadata. Only the configured loopback listener is accepted for Kafka connections. A missing local control token also degrades readiness. Neither optional profile gates core operation. The UI polls both endpoints and presents only known check names. See the [HTTP contract](api.md#process-health) and [failure drill](../scripts/test-recovery.ps1).
+
 ## Proposed repository layout
 
 ```text

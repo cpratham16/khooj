@@ -4,13 +4,21 @@ Use same-origin JSON under /api/v1. Require local bearer authorization for contr
 
 ## Process health
 
-`GET /api/v1/health` returns HTTP 200 with `{"status":"ok"}` and no credentials. It checks that the HTTP process can respond. Dependency readiness is planned for P00.3.
+Health probes are read-only and require no bearer token.
+
+| Route | HTTP | Example response |
+|---|---|---|
+| `GET /api/v1/live` or legacy `GET /api/v1/health` | 200 | `{"status":"ok"}` |
+| `GET /api/v1/ready` | 200 | `{"status":"ready","unavailable":[]}` |
+| `GET /api/v1/ready` with a failed dependency | 503 | `{"status":"degraded","unavailable":["redis"]}` |
+
+Liveness only checks that the HTTP process can respond. Readiness checks the initialized PostgreSQL database, Redis PING and Kafka metadata using local credentials. It also requires a configured control token. Failures are listed in stable order as a subset of `postgres`, `redis`, `kafka`, `controls`. No raw dependency error text is returned. Concurrent requests share one snapshot for one second, with a two-second deadline for parallel checks. The optional search and monitoring profiles have independent Compose health checks.
 
 ## Local control check
 
 `GET /api/v1/control/check` verifies the bearer token and returns HTTP 200 with `{"authorized":true}`. The server reads `secrets/control_token` at startup. Send it only as `Authorization: Bearer <token>`. Never put it in query strings, UI build variables, logs or browser storage. Missing setup returns 503 on this route. Malformed credential files prevent startup.
 
-Both implemented routes accept GET and HEAD. The API accepts only `127.0.0.1:8080` and the Vite proxy host `127.0.0.1:5173`. A supplied Origin must match the HTTP host and port. Responses include `Cache-Control: no-store` and a generated `X-Request-ID`. HEAD has no body. Requests with query parameters return 400, missing or invalid credentials return 401, and rejected hosts or origins return 403. Unknown paths return 404 and unsupported methods return 405.
+All four implemented routes accept GET and HEAD. The API accepts only `127.0.0.1:8080` and the Vite proxy host `127.0.0.1:5173`. A supplied Origin must match the HTTP host and port. Responses include `Cache-Control: no-store` and a generated `X-Request-ID`. HEAD has no body. Requests with query parameters return 400, missing or invalid credentials on the protected route return 401, and rejected hosts or origins return 403. Unknown paths return 404 and unsupported methods return 405.
 
 The remaining job, search and event contracts are planned.
 

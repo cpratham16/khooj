@@ -7,13 +7,13 @@ This ledger owns progress. The [plan](implementation-plan.md) defines the accept
 - Close a phase when its three tasks pass and all blocking defects are closed. Progress equals verified boxes divided by 30. Record milestone dates in memory.md.
 - At session end update Current, bugs and the handoff. If the plan changes, keep IDs stable and adjust the denominator.
 
-**Current** · Ready · P00.3 · Establish the verification loop.
+**Current** · Ready · P01.1 · Generate a deterministic mixed corpus.
 
 ## P00 · Foundation and reproducible setup
 
 - [x] P00.1 · Inspect existing files and pin the toolchain
 - [x] P00.2 · Bootstrap local infrastructure
-- [ ] P00.3 · Establish the verification loop
+- [x] P00.3 · Establish the verification loop
 
 ## P01 · Offline crawl and page identity
 
@@ -95,3 +95,13 @@ This ledger owns progress. The [plan](implementation-plan.md) defines the accept
 | 2026-12-30 | P00.2 | `go mod verify`, `go test -count=1 ./...`, `go vet ./...`, `go build ./...` and `go test -race ./...` in Linux for the race check | Modules verified. All commands exited 0. Disposable DB test executed separately on Windows | [Go modules](../go.mod) | PASS |
 | 2026-12-30 | P00.2 | `npm.cmd --prefix ui run test` and `npm.cmd --prefix ui run build`, then check Chrome at 1440 and 390 px | 1 test passed, production build succeeded, diagnostics showed offline and recovery via Vite | [UI](../ui/src) | PASS |
 | 2026-12-30 | P00.2 | `npm.cmd --prefix ui audit --audit-level=low` and `go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...` | No findings reported for the checked dependency sets. Container OS packages were outside these scans | [Dependencies](../go.sum) | PASS |
+| 2026-12-30 | P00.3 | `./scripts/test-api.ps1` before and after failure tests | GET and HEAD passed for health, live, ready and control/check. Verified JSON, empty HEAD bodies, no-store, request IDs, 400, 401, 403, 404 and 405 responses | [Live checks](../scripts/test-api.ps1) | PASS |
+| 2026-12-30 | P00.3 | `./scripts/test-recovery.ps1 -IncludeOptional` with each core service stopped separately | During each outage live=200 and ready=503 with the exact stopped service. After each restart live=200 and ready=200 | [Failure drill](../scripts/test-recovery.ps1) | PASS |
+| 2026-12-30 | P00.3 | Same drill with all three core services stopped together | live=200, ready=503 with `{"status":"degraded","unavailable":["postgres","redis","kafka"]}`. After recovery ready=200 with `{"status":"ready","unavailable":[]}` | [Failure drill](../scripts/test-recovery.ps1) | PASS |
+| 2026-12-30 | P00.3 | Same drill with OpenSearch and Prometheus stopped separately | Liveness and readiness stayed at 200 while each was stopped. Both regained Compose health | [Failure drill](../scripts/test-recovery.ps1) | PASS |
+| 2026-12-30 | P00.3 | `npm.cmd --prefix ui audit --audit-level=low` and `go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...` | No known vulnerabilities reported in these checks. No container OS scan | [Go dependencies](../go.mod) and [npm lock](../ui/package-lock.json) | PASS |
+| 2026-12-30 | P00.3 | `./scripts/verify.ps1 -Integration` on Windows with Docker Desktop | Formatting, both Compose configurations, module verification, vet, Go tests and build, offline Linux race tests, five UI tests and production build passed | [Verification script](../scripts/verify.ps1) | PASS |
+| 2026-12-30 | P00.3 | Same script, live integration stage | All four routes passed. Incorrect database, Redis and Kafka credentials failed readiness checks. Kafka accepted valid credentials. Disposable migrations applied 2 then 0 and TestMigrationSafety passed | [Health tests](../internal/health/monitor_test.go) and [database tests](../migrations/migrate_test.go) | PASS |
+| 2026-12-30 | P00.3 | `go test -count=1 ./...` including TestProbeContract, TestRouteGuards, TestTimeoutAndRecovery and TestConcurrentChecksShareResult | Failed probes timed out, recovered, and shared one refresh across 20 readers. Rejected route inputs did not invoke probes. Missing controls produced 503 | [Route tests](../cmd/api/probes_test.go) and [monitor tests](../internal/health/monitor_test.go) | PASS |
+| 2026-12-30 | P00.3 | Native WSL2 execution of `pwsh -NoProfile -File ./scripts/verify.ps1` | No development distribution installed. Linux race coverage ran in Docker | [WSL2 instructions](../README.md#linux-or-wsl2) | SKIPPED |
+| 2026-12-30 | P00.3 | Open Chrome at 1440×900 with the API stopped, start API, open Diagnostics at 390×844, stop Redis, restore Redis, check again, then stop API | Offline → ready → Redis unavailable → all four checks ready → offline. No page errors or horizontal overflow | [Diagnostics](../ui/src/features/Diagnostics.tsx) | PASS |

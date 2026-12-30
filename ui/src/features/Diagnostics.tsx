@@ -1,33 +1,39 @@
-import { useState } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { CircleAlert, CircleCheck, CircleHelp, RefreshCw } from 'lucide-react'
+import { labels, services, type Health } from './health'
 
 const messages = {
-  idle: 'Check whether the local API is running.',
-  checking: 'Checking the local API…',
-  online: 'The local API is responding.',
-  offline: 'The local API is unavailable. Start it with go run ./cmd/api and try again.',
+  checking: 'Checking the API and its dependencies…',
+  ready: 'The local API is responding. All checks passed.',
+  degraded: 'Check the unavailable services below. Khooj checks again automatically.',
+  offline: 'The local API is unavailable. Start it with go run ./cmd/api.',
+  unknown: 'The API is responding, but its readiness check did not return a valid result.',
 }
 
-export function Diagnostics() {
-  const [status, setStatus] = useState<keyof typeof messages>('idle')
+type Props = { health: Health, checking: boolean, refresh: () => void }
 
-  async function checkHealth() {
-    setStatus('checking')
-    try {
-      const response = await fetch('/api/v1/health', { signal: AbortSignal.timeout(5000) })
-      const ok = response.ok && (await response.json()).status === 'ok'
-      setStatus(ok ? 'online' : 'offline')
-    } catch {
-      setStatus('offline')
-    }
-  }
-
+export function Diagnostics({ health, checking, refresh }: Props) {
+  const failed = 'unavailable' in health ? health.unavailable : null
   return (
     <section className="panel">
-      <h2>API connection</h2>
-      <p role="status" className={status}>{messages[status]}</p>
-      <button className="check" onClick={checkHealth} disabled={status === 'checking'}>
-        <RefreshCw size={18} /> Check connection
+      <h2>Service health</h2>
+      <p>{messages[health.status]}</p>
+      <ul className="services">
+        {services.map(name => {
+          const down = failed?.includes(name)
+          const Icon = !failed ? CircleHelp : down ? CircleAlert : CircleCheck
+          return (
+            <li key={name}>
+              {labels[name]}
+              <span className={!failed ? 'unknown' : down ? 'degraded' : 'online'}>
+                <Icon size={16} aria-hidden />{!failed ? 'Unknown' : down ? 'Unavailable' : 'Ready'}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      {failed?.includes('controls') && <p>Run <code>go run ./cmd/setup</code> and restart the API.</p>}
+      <button className="check" onClick={refresh} disabled={checking}>
+        <RefreshCw size={18} aria-hidden /> {checking ? 'Checking…' : 'Check connection'}
       </button>
     </section>
   )
