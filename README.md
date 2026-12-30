@@ -1,10 +1,43 @@
 # Khooj
 
-Khooj is a local web crawler and keyword search project. The first build includes a Go health endpoint and a React dashboard with an empty search view and a working API connection check. Crawling and indexing are planned in [the implementation plan](docs/implementation-plan.md).
+Khooj is a local web crawler and keyword search project. The current build includes a Go API, React dashboard, local infrastructure and a database migration runner. Crawling and indexing are planned in [the implementation plan](docs/implementation-plan.md).
 
 ## Run locally
 
-Use Go 1.26.12, Node 24.24.0 and npm 11.21.3. The API currently uses only the Go standard library. The UI dependencies are locked in [ui/package-lock.json](ui/package-lock.json). No database or containers are required for the first build.
+Use Go 1.26.12, Node 24.24.0 and npm 11.21.3. The dashboard and process health check can run independently of Docker. For the infrastructure use Docker Engine 28+ with Linux containers and Docker Compose. See [Docker's loopback publishing notes](https://docs.docker.com/engine/network/port-publishing/).
+
+On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. If you have portable toolchains in the ignored `.tools` folder, run this in each PowerShell terminal first.
+
+```powershell
+$env:Path = "$PWD\.tools\go\bin;$PWD\.tools\node-v24.24.0-win-x64;$env:Path"
+```
+
+### Infrastructure
+
+Run these commands from the repository root. Setup creates independent credentials in the ignored `secrets/` folder. Rerunning setup keeps existing values. Keep the folder private and retain it alongside the named volumes. A replacement password file cannot reset a password already stored in a database.
+
+```sh
+go run ./cmd/setup
+docker compose config --quiet
+docker compose up -d --wait postgres redis kafka
+go run ./cmd/migrate up
+```
+
+A fresh database prints `applied=2`. Running the migration command again prints `applied=0`. See [database details](docs/DATABASE_SCHEMA.md#installed-schema).
+
+| Service | Host port on 127.0.0.1 | Access |
+|---|---|---|
+| PostgreSQL | 15432 | Database and role `khooj`, SCRAM using `secrets/database_password` |
+| Redis | 16379 | `secrets/redis_password` |
+| Kafka | 19092 | SASL/PLAIN over local plaintext, user `khooj`, `secrets/kafka_password` |
+| OpenSearch | 19200 | Optional `search` profile, HTTPS with local demo certificates, admin password formed from `Kj9!` followed by `secrets/search_password` contents |
+| Prometheus | 19090 | Optional `monitoring` profile, unauthenticated local metrics, self-scrape only |
+
+Start optional services individually with `docker compose --profile search up -d --wait opensearch` or `docker compose --profile monitoring up -d --wait prometheus`. These settings assume a trusted development machine. Do not forward the ports. The OpenSearch health check accepts the image's demo certificate inside the container. See [OpenSearch's demo configuration](https://docs.opensearch.org/latest/security/configuration/demo-configuration/).
+
+Stop all services with `docker compose --profile search --profile monitoring stop`. This retains the data volumes.
+
+### Dashboard and API
 
 From the repository root, start the API in one terminal.
 
@@ -21,20 +54,24 @@ npm --prefix ui run dev
 
 Open [the dashboard](http://127.0.0.1:5173) and choose **Diagnostics → Check connection**. The dev server forwards the request to [the local health endpoint](http://127.0.0.1:8080/api/v1/health). Stop each process with Ctrl+C.
 
-On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. If you have the portable toolchains in this checkout's ignored `.tools` folder, run this in each PowerShell terminal first.
-
-```powershell
-$env:Path = "$PWD\.tools\go\bin;$PWD\.tools\node-v24.24.0-win-x64;$env:Path"
-```
+The [protected control check](docs/api.md#local-control-check) requires setup before API startup. Restart the API after generating credentials.
 
 ## Verify
 
 ```sh
 go test ./...
 go vet ./...
-go build ./cmd/api
+go build ./...
 npm --prefix ui run test
 npm --prefix ui run build
 ```
 
-Run `go test -race ./...` on Linux with a C compiler. See [verification history](docs/tasks.md#verification-history) for results and [the project guide](docs/README.md) for design documents.
+With the core services and API running, use PowerShell 7 from the repository root.
+
+```powershell
+./scripts/test-api.ps1
+./scripts/test-migrations.ps1
+Get-Content -Raw scripts/test-kafka.sh | docker compose exec -T kafka bash -s
+```
+
+The migration script creates and removes its own uniquely named test database. It checks the first install, rerun, upgrade, drift rejection, rollback and concurrent writers. Run `go test -race ./...` on Linux with a C compiler. See [verification history](docs/tasks.md#verification-history) for results and [the project guide](docs/README.md) for design documents.

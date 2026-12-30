@@ -1,0 +1,121 @@
+name: khooj
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    ports: ["127.0.0.1:15432:5432"]
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [postgres_password, database_password]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deploy/postgres/01-role.sh:/docker-entrypoint-initdb.d/01-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$(cat /run/secrets/database_password)" psql -h 127.0.0.1 -U khooj -d khooj -Atc "SELECT 1" | grep -qx 1']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+
+  redis:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    ports: ["127.0.0.1:16379:6379"]
+    secrets: [redis_password]
+    volumes: [redis-data:/data]
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        printf 'requirepass %s\n' "$$(cat /run/secrets/redis_password)" > /tmp/khooj.conf
+        chown redis:redis /tmp/khooj.conf
+        exec docker-entrypoint.sh redis-server /tmp/khooj.conf --appendonly yes
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$(cat /run/secrets/redis_password)" redis-cli ping | grep -qx PONG']
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:4.2.0@sha256:9516fb7634bad307d17c33b589fde9023003b0cb761374f500002b980a3149b9
+    ports: ["127.0.0.1:19092:19092"]
+    volumes: [kafka-data:/var/lib/kafka/data]
+    secrets: [kafka_password]
+    environment:
+      CLUSTER_ID: KlwU7ptrQ3WNVw8fYTYN1A
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@127.0.0.1:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_LISTENERS: INTERNAL://127.0.0.1:29092,CONTROLLER://127.0.0.1:9093,EXTERNAL://:19092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://127.0.0.1:29092,EXTERNAL://127.0.0.1:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:SASL_PLAINTEXT
+      KAFKA_SASL_ENABLED_MECHANISMS: PLAIN
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    command:
+      - /bin/bash
+      - -ec
+      - |
+        export KAFKA_LISTENER_NAME_EXTERNAL_PLAIN_SASL_JAAS_CONFIG="org.apache.kafka.common.security.plain.PlainLoginModule required user_khooj=\"$$(cat /run/secrets/kafka_password)\";"
+        exec /etc/kafka/docker/run
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "127.0.0.1:29092", "--list"]
+      interval: 20s
+      timeout: 15s
+      retries: 6
+      start_period: 40s
+
+  opensearch:
+    profiles: [search]
+    image: opensearchproject/opensearch:3@sha256:e4376b22e50c281676aba06a35eefcb28c6481d956ac751c71f2a4551eb4a108
+    ports: ["127.0.0.1:19200:9200"]
+    volumes: [search-data:/usr/share/opensearch/data]
+    secrets: [search_password]
+    environment:
+      discovery.type: single-node
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        export OPENSEARCH_INITIAL_ADMIN_PASSWORD="Kj9!$$(cat /run/secrets/search_password)"
+        exec ./opensearch-docker-entrypoint.sh opensearch
+    healthcheck:
+      test: ["CMD-SHELL", 'printf "user = \"admin:Kj9!%s\"\n" "$$(cat /run/secrets/search_password)" | curl -K - -kfsS https://127.0.0.1:9200/_cluster/health']
+      interval: 10s
+      timeout: 6s
+      retries: 15
+      start_period: 60s
+
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    ports: ["127.0.0.1:19090:9090"]
+    volumes:
+      - prometheus-data:/prometheus
+      - ./deploy/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+secrets:
+  postgres_password: {file: ./secrets/postgres_password}
+  database_password: {file: ./secrets/database_password}
+  redis_password: {file: ./secrets/redis_password}
+  kafka_password: {file: ./secrets/kafka_password}
+  search_password: {file: ./secrets/search_password}
+
+volumes:
+  postgres-data:
+  redis-data:
+  kafka-data:
+  search-data:
+  prometheus-data:

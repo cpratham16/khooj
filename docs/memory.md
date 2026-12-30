@@ -1,12 +1,12 @@
 # Session handoff
 
-**Last update** · 2026-12-30 · P00.1 verified locally on main. The renamed documentation was published at `a8dc200`.
+**Last update** · 2026-12-30 · P00.1 published on main at `a1c6c47`. P00.2 verified locally.
 
-**Next** · P00.2. Define loopback-only Compose services and profiles, a local control token and a migration runner. Validate Compose and run migrations twice against a disposable database. Expect zero new changes on the second run.
+**Next** · P00.3. Add liveness, readiness, a dashboard status strip and a local verification script. Stop a test dependency and verify a useful readiness reason while liveness remains healthy, then verify recovery.
 
-The checkout started with no manifests. Added a standard-library Go API under cmd/api, a locked React TypeScript shell under ui, and local setup instructions in the [README](../README.md). The [health endpoint](api.md#process-health) reports process health only. No go.sum is needed until an external module is added.
+The [README](../README.md) covers local setup and PowerShell checks. P00.2 added Compose services, setup credentials, the [control check](api.md#local-control-check), pgx migrations and Windows ACL protection. The local Khooj database is initialized. The five containers and test servers are stopped. Retain the existing secrets folder with the named volumes.
 
-[Verification history](tasks.md#verification-history) records the build, tests, vet and browser checks. The Windows host lacks a C compiler, so the race check ran successfully in Linux Docker. Compose configuration is pending P00.2. No open defects. The test servers were stopped.
+[Verification history](tasks.md#verification-history) includes the disposable database runs, API checks, Linux race test and advisory checks. [BUG-001](bugs.md#closed-defects) is closed. The check for application dependency readiness is pending P00.3.
 
 ## Decisions to preserve
 

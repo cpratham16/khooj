@@ -1,0 +1,10 @@
+.git
+.tools
+secrets
+.env*
+**/*.pem
+**/*.key
+**/node_modules
+ui/dist
+data
+reports

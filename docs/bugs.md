@@ -1,6 +1,6 @@
 # Defect ledger
 
-No verified application defects are open after the [P00.1 checks](tasks.md#verification-history). Planned failure drills belong in benchmarks.md until an observation contradicts an expectation.
+No verified application defects are open after the [P00.2 checks](tasks.md#verification-history). Planned failure drills belong in benchmarks.md until an observation contradicts an expectation.
 
 ## Triage
 
@@ -15,6 +15,14 @@ Use open → reproduced → fixing → verified → closed. Reopen with fresh ev
 
 | ID | Severity | State | Task | Symptom | Next check |
 |---|---|---|---|---|---|
+
+## Closed defects
+
+### BUG-001 · Windows credential files inherited access for other users
+
+2026-12-30 · P00.2 · S0 · Closed. After setup on Windows, `Get-Acl secrets/control_token` showed inherited Modify access for the local Users group. Unix mode bits did not replace the inherited Windows permissions. No credential values were committed or found in the inspected Compose logs. Prior local access cannot be ruled out.
+
+The [Windows setup](../internal/local/private_windows.go) now restricts the directory before writing and protects each credential file. The account running setup, SYSTEM and Administrators retain access. `go test -run TestWindowsCredentialsPrivate ./internal/local` reproduced the failure before the fix. The [regression test](../internal/local/secret_windows_test.go) passed after the fix. Rerunning setup repaired all six files on this checkout and the live API and database checks passed again.
 
 ## Copy for each new issue
 

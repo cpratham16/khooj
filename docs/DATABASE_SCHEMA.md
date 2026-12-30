@@ -2,6 +2,12 @@
 
 PostgreSQL is authoritative. This is a proposed logical model for migrations. Use UUID identifiers unless specified, timestamptz in UTC, bigint counters and text enums with CHECK constraints. PK means primary key, FK means foreign key, UQ means unique. Foreign keys default to restricted deletion. Add created_at to every table and updated_at to mutable rows.
 
+## Installed schema
+
+P00.2 installs `schema_migrations` (version, filename, SHA-256 checksum and application time) and `collections` with a single live collection named `Default`. The rest of the schema below is planned. The Go runner embeds sequential numbered SQL pairs, holds a transaction-scoped advisory lock, checks the recorded history and commits all pending changes together. An unexpected version or changed up script fails the run. The CLI supports only `up`. Down scripts are exercised on disposable databases.
+
+The local database owner `khooj` has no superuser, role creation or database creation privileges. The Compose bootstrap and [disposable database test](../scripts/test-migrations.ps1) use the container's admin role to create databases. Only the test database is removed.
+
 ## Tables and relationships
 
 | Table | Keys and main fields | Update rule |

@@ -7,12 +7,12 @@ This ledger owns progress. The [plan](implementation-plan.md) defines the accept
 - Close a phase when its three tasks pass and all blocking defects are closed. Progress equals verified boxes divided by 30. Record milestone dates in memory.md.
 - At session end update Current, bugs and the handoff. If the plan changes, keep IDs stable and adjust the denominator.
 
-**Current** · Ready · P00.2 · Bootstrap local infrastructure.
+**Current** · Ready · P00.3 · Establish the verification loop.
 
 ## P00 · Foundation and reproducible setup
 
 - [x] P00.1 · Inspect existing files and pin the toolchain
-- [ ] P00.2 · Bootstrap local infrastructure
+- [x] P00.2 · Bootstrap local infrastructure
 - [ ] P00.3 · Establish the verification loop
 
 ## P01 · Offline crawl and page identity
@@ -84,3 +84,14 @@ This ledger owns progress. The [plan](implementation-plan.md) defines the accept
 | 2026-12-30 | P00.1 | `go test -race ./...` on Windows | CGO disabled, no C compiler on PATH | [Setup](../README.md#verify) | SKIPPED |
 | 2026-12-30 | P00.1 | `docker run --rm --network none --mount "type=bind,src=$PWD\cmd,dst=/src/cmd,readonly" --mount "type=bind,src=$PWD\go.mod,dst=/src/go.mod,readonly" -w /src golang:1.26.12-bookworm go test -race ./...` | Linux race test passed in 1.012s | [Health test](../cmd/api/main_test.go) | PASS |
 | 2026-12-30 | P00.1 | `docker compose config --quiet` | No compose.yaml until P00.2 | [P00.2](implementation-plan.md#p002--bootstrap-local-infrastructure) | SKIPPED |
+| 2026-12-30 | P00.2 | `docker compose config --quiet` and `docker compose --profile search --profile monitoring config --quiet` | Exit 0 for both. All five services specify health checks, image digests and loopback bindings | [Compose](../compose.yaml) | PASS |
+| 2026-12-30 | P00.2 | `go run ./cmd/setup` twice and `go test -count=1 -v ./internal/local` | Setup retained credentials and rejected malformed files. Windows ACL regression reproduced and fixed | [BUG-001](bugs.md#closed-defects) | PASS |
+| 2026-12-30 | P00.2 | `docker compose --profile search --profile monitoring up -d --wait` then `docker compose --profile search --profile monitoring ps` | All five healthy. Ports 15432, 16379, 19092, 19200 and 19090 bound to 127.0.0.1 | [Services](../README.md#infrastructure) | PASS |
+| 2026-12-30 | P00.2 | `./scripts/test-migrations.ps1` | Empty DB applied=2 then applied=0. TestMigrationSafety passed for populated upgrade, constraint, history, rollback and concurrent runs. No test database remained | [Integration test](../migrations/migrate_test.go) | PASS |
+| 2026-12-30 | P00.2 | `go run ./cmd/migrate up` twice, stop and restart Compose, repeat | applied=2, applied=0, applied=0 after restart. One Default live collection remained | [Migrations](../migrations) | PASS |
+| 2026-12-30 | P00.2 | `go test -v ./cmd/api` and `./scripts/test-api.ps1` against the running API | Both routes passed GET and HEAD. Invalid query 400, missing or invalid token 401, mismatched origin 403, unknown route 404, wrong method 405. Unit test verified unconfigured 503 | [API tests](../cmd/api/control_test.go) | PASS |
+| 2026-12-30 | P00.2 | `Get-Content -Raw scripts/test-kafka.sh \| docker compose exec -T kafka bash -s` | Configured user accepted, invalid credentials rejected | [Kafka check](../scripts/test-kafka.sh) | PASS |
+| 2026-12-30 | P00.2 | From service containers, request PostgreSQL over TCP without a password, Redis PING without AUTH and HTTPS GET / on OpenSearch without credentials | Password required, NOAUTH, HTTP 401. The khooj role lacks superuser, createdb and createrole. Generated secret values absent from Compose logs | [Configuration](../compose.yaml) | PASS |
+| 2026-12-30 | P00.2 | `go mod verify`, `go test -count=1 ./...`, `go vet ./...`, `go build ./...` and `go test -race ./...` in Linux for the race check | Modules verified. All commands exited 0. Disposable DB test executed separately on Windows | [Go modules](../go.mod) | PASS |
+| 2026-12-30 | P00.2 | `npm.cmd --prefix ui run test` and `npm.cmd --prefix ui run build`, then check Chrome at 1440 and 390 px | 1 test passed, production build succeeded, diagnostics showed offline and recovery via Vite | [UI](../ui/src) | PASS |
+| 2026-12-30 | P00.2 | `npm.cmd --prefix ui audit --audit-level=low` and `go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...` | No findings reported for the checked dependency sets. Container OS packages were outside these scans | [Dependencies](../go.sum) | PASS |
