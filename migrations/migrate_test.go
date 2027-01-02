@@ -67,8 +67,13 @@ func TestMigrationSafety(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	undo("002_default_collection.down.sql", 2)
+	undo("003_fixture_crawl.down.sql", 3)
 	if n, err := Up(ctx, c); err != nil || n != 1 {
+		t.Fatal("upgrade from v2", n, err)
+	}
+	undo("003_fixture_crawl.down.sql", 3)
+	undo("002_default_collection.down.sql", 2)
+	if n, err := Up(ctx, c); err != nil || n != 2 {
 		t.Fatal("upgrade", n, err)
 	}
 	if err := c.QueryRow(ctx, "SELECT count(*) FROM collections").Scan(&count); err != nil || count != 2 {
@@ -80,6 +85,7 @@ func TestMigrationSafety(t *testing.T) {
 	if _, err := Up(ctx, c); err == nil || !strings.Contains(err.Error(), "history") {
 		t.Fatal("accepted inconsistent history")
 	}
+	undo("003_fixture_crawl.down.sql", 3)
 	undo("002_default_collection.down.sql", 2)
 	undo("001_collections.down.sql", 1)
 	// Force version 2 to fail after version 1 has run. Both DDL and history must roll back.
@@ -112,7 +118,7 @@ func TestMigrationSafety(t *testing.T) {
 	go func() { n, err := Up(ctx, second); done <- result{n, err} }()
 	n, err := Up(ctx, c)
 	other := <-done
-	if err != nil || other.err != nil || !((n == 2 && other.n == 0) || (n == 0 && other.n == 2)) {
+	if err != nil || other.err != nil || !((n == 3 && other.n == 0) || (n == 0 && other.n == 3)) {
 		t.Fatal("concurrent upgrade", n, err, other)
 	}
 }

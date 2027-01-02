@@ -1,6 +1,6 @@
 # Defect ledger
 
-No verified application defects are open. See the [verification history](tasks.md#verification-history) for the fixture and live service results. Another project occupied 19090, so the Prometheus tests used a temporary loopback port.
+No verified application defects are open. See the [verification history](tasks.md#verification-history) for the fixture and live service results. Docker reported port 19090 occupied, so Prometheus tests used loopback port 19190. The Windows sandbox returned an invalid handle on a temporary file rename. The same object test and all six persisted crawls passed in native Windows with the atomic rename intact.
 
 ## Triage
 

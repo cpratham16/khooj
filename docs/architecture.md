@@ -27,6 +27,12 @@ The Go API keeps liveness independent of the data plane. Readiness uses pgx for 
 
 The [fixture Compose project](../compose.fixture.yaml) uses a read-only container with no network interface beyond loopback, no published ports, no mounted credentials and no Linux capabilities. Inside it the server binds to `127.0.0.1:8787`. The verifier connects only to that numeric address. It selects virtual hosts from generated URLs, disables ambient proxy routing and never follows redirects. An HTTP caller cannot change the preset, seed or network destination. The [fixture graph](benchmarks.md#fixture-manifests) is independent of the live API and its dependencies.
 
+## Single-worker fixture crawl
+
+The [worker](../cmd/worker/main.go) runs the generated fixture handler directly in memory. The [traversal](../internal/crawl/crawl.go) restricts requests, redirects and discovered links to the generated manifest and checks each returned status, body digest and redirect location. No page request uses DNS, a socket or proxy settings. The only service dependency is local PostgreSQL. The standalone fixture server remains independently testable.
+
+Seed order is stable after deduplication. A single FIFO queue records each URL at its first eligible depth. The worker reserves one slot before each distinct request, including redirects and errors. A redirect destination enters the same queue at the next depth. Cycles and repeated targets consume no additional slots. At the exact cap, `page_limit` takes precedence over `frontier_empty`. Every alias retains its own outgoing links. See the [snapshot transaction](DATABASE_SCHEMA.md#installed-schema). The Redis permits, leases and Kafka outbox described below belong to later phases.
+
 ## Proposed repository layout
 
 ```text

@@ -1,6 +1,6 @@
 # Khooj
 
-Khooj is a local web crawler and keyword search project. The current build includes a Go API, React dashboard, local infrastructure, a database migration runner, two offline fixture datasets and a static HTML parser. Crawling and indexing are planned in [the implementation plan](docs/implementation-plan.md).
+Khooj is a local web crawler and keyword search project. A single Go worker crawls two synthetic datasets offline and stores the results in PostgreSQL and local gzip files. The Go API and React dashboard expose service health. Public crawling, job controls and indexing are planned in [the implementation plan](docs/implementation-plan.md).
 
 ## Offline fixtures
 
@@ -59,7 +59,7 @@ docker compose up -d --wait postgres redis kafka
 go run ./cmd/migrate up
 ```
 
-A fresh database prints `applied=2`. Running the migration command again prints `applied=0`. See [database details](docs/DATABASE_SCHEMA.md#installed-schema).
+A fresh database prints `applied=3`. Upgrading from P01.2 prints `applied=1`. Running the migration command again prints `applied=0`. See [database details](docs/DATABASE_SCHEMA.md#installed-schema).
 
 | Service | Host port on 127.0.0.1 | Access |
 |---|---|---|
@@ -72,6 +72,21 @@ A fresh database prints `applied=2`. Running the migration command again prints 
 Start optional services individually with `docker compose --profile search up -d --wait opensearch` or `docker compose --profile monitoring up -d --wait prometheus`. These settings assume a trusted development machine. Do not forward the ports. The OpenSearch health check accepts the image's demo certificate inside the container. See [OpenSearch's demo configuration](https://docs.opensearch.org/latest/security/configuration/demo-configuration/).
 
 Stop all services with `docker compose --profile search --profile monitoring stop`. This retains the data volumes.
+
+### Run a bounded offline crawl
+
+After setup and migration, keep PostgreSQL running. The fixture command needs no other services. It runs the generated HTTP handler in memory and accepts only the four fixture root names. It never issues a page request to an external server.
+
+```sh
+go run ./cmd/worker fixture -preset demo -roots fruit -max-pages 1
+go run ./cmd/worker fixture -preset demo -max-pages 100
+go run ./cmd/worker fixture -preset demo -max-pages 200
+go run ./cmd/worker fixture -preset edge -roots java,fruit,go,wildlife -max-pages 100
+```
+
+Defaults are `-preset demo -seed 42 -roots fruit,wildlife,go,java -max-pages 100 -max-depth 3`. Supply a comma-separated list without spaces. The first occurrence of each root sets its position. Duplicates increment `duplicateSeeds`. The cap must cover every distinct root and be between 1 and 10,000. Depth ranges from 0 (roots only) to 20.
+
+The worker prints one JSON summary after committing a new job. Look for `page_limit` on the three demo runs. Edge returns `frontier_empty` with 20 settled URLs, 17 HTML pages, 16 distinct texts, 40 links, two redirects and one 404. Index counts stay at zero. Keep the ignored `data/fixtures/` objects with the PostgreSQL volume. See [crawl expectations](docs/benchmarks.md#bounded-crawl-checks) and [storage rules](docs/DATABASE_SCHEMA.md#installed-schema).
 
 ### Dashboard and API
 
@@ -149,4 +164,4 @@ With the core services and API running, use PowerShell 7 from the repository roo
 Get-Content -Raw scripts/test-kafka.sh | docker compose exec -T kafka bash -s
 ```
 
-The migration script creates and removes its own uniquely named test database. It checks the first install, rerun, upgrade, drift rejection, rollback and concurrent writers. Run `go test -race ./...` on Linux with a C compiler. See [verification history](docs/tasks.md#verification-history) for results and [the project guide](docs/README.md) for design documents.
+The migration script creates and removes its own uniquely named test database. It checks the first install, rerun, upgrades, drift rejection, rollback, concurrent writers, six persisted fixture crawls and recovery from storage and database errors. Run `go test -race ./...` on Linux with a C compiler. See [verification history](docs/tasks.md#verification-history) for results and [the project guide](docs/README.md) for design documents.

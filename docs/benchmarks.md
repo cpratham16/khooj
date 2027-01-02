@@ -2,6 +2,20 @@
 
 **No throughput measurements have been recorded.** Run only against isolated synthetic origins. Reject public hosts in the benchmark binary and deny external egress from its worker network. A fixture identifier selects a private manifest. Never add a general bypass to the live URL policy.
 
+## Bounded crawl checks
+
+Run `go test -count=1 -v ./internal/crawl` for traversal checks and `./scripts/test-migrations.ps1` with PostgreSQL running for persisted results. The latter creates a disposable database and uses a temporary object directory. At seed 42 use just `fruit` for cap 1 and all four roots for the other cases. The default depth is 3.
+
+| Preset | Cap | Settled URLs | HTML | Distinct texts | HTML links | Stop reason |
+|---|---:|---:|---:|---:|---:|---|
+| demo | 1 | 1 | 1 | 1 | 10 | page_limit |
+| demo | 100 | 100 | 100 | 100 | 1,000 | page_limit |
+| demo | 200 | 200 | 200 | 200 | 2,000 | page_limit |
+| edge | 1 | 1 | 1 | 1 | 7 | page_limit |
+| edge | 100 or 200 | 20 | 17 | 16 | 40 | frontier_empty |
+
+Depth zero visits only the selected roots. At depth one the four roots reach 32 demo URLs or all 20 edge URLs. In the default edge order the first eight admissions are manifest positions 0, 1, 2, 3, 4, 8, 12 and 16. The [FIFO tests](../internal/crawl/crawl_test.go) check the full edge order and the [database tests](../internal/crawl/persist_test.go) read back the gzip files and links.
+
 ## Fixture manifests
 
 The [fixture command](../cmd/fixture/main.go) generates version `v1`. A manifest contains the version, preset, seed, four roots and an ordered page list. The roots are the fruit, wildlife, Go and Java hosts under `khooj.test`. Each page records the URL, HTTP status, ordered links, byte length and body SHA-256. A successful document has a content group, title and description where present. Redirects have a separate location. Group labels describe expected equality of visible text within that preset.
