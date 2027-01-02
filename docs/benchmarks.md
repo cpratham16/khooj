@@ -1,6 +1,32 @@
 # Benchmark and failure test protocol
 
-**No measurements have been recorded.** Run only against isolated synthetic origins. Reject public hosts in the benchmark binary and deny external egress from its worker network. A fixture identifier selects a private manifest. Never add a general bypass to the live URL policy.
+**No throughput measurements have been recorded.** Run only against isolated synthetic origins. Reject public hosts in the benchmark binary and deny external egress from its worker network. A fixture identifier selects a private manifest. Never add a general bypass to the live URL policy.
+
+## Fixture manifests
+
+The [fixture command](../cmd/fixture/main.go) generates version `v1`. A manifest contains the version, preset, seed, four roots and an ordered page list. The roots are the fruit, wildlife, Go and Java hosts under `khooj.test`. Each page records the URL, HTTP status, ordered links, byte length and body SHA-256. A successful document has a content group, title and description where present. Redirects have a separate location. Group labels describe expected equality of visible text within that preset. They do not substitute for the future parser's hashes.
+
+The checksum covers exactly the emitted UTF-8 JSON bytes without a BOM or trailing newline. Pages are interleaved by topic. For seed 42 the following checksums are pinned in [TestPresets](../internal/fixture/corpus_test.go).
+
+| Preset | SHA-256 |
+|---|---|
+| `demo` | `03247a044a6edde6b77a1913d152a3789ba757c1771f6b22f25ed64efb06c196` |
+| `edge` | `8166b701d712339d5b770d4920efa4ebf0621f876431e6a731c34e1931236d38` |
+
+**Demo.** Every root links to the other three. A fixed spanning tree reaches all 200 pages within two hops from the four roots. Seeded links fill the remaining slots to ten distinct links per page. All pages return 200, have distinct text and include whitespace padding to exactly 8,192 bytes. Padding contributes no searchable words.
+
+**Edge.** The four roots reach every URL in at most one hop. There are 17 HTML responses, one 301, one 302 and one 404. Forty HTML links exclude the two HTTP redirect hops. Page indices below are zero-based positions in the manifest.
+
+| Case | Expected result |
+|---|---|
+| Duplicate | 4 and 8 share visible text but link to 5 and 9 respectively, leaving 16 text groups |
+| Broken target | 19 receives links from 3, 5 and 6 |
+| Redirect chain | 17 → 16 → 4, with 302 then 301 then 200 |
+| Cycles | 7 links to itself and 12 and 13 link to each other |
+| Metadata | 9 omits its title and 10 omits its description |
+| Dangling document | 15 has no outgoing links |
+
+Run [the isolated verification script](../scripts/test-fixtures.ps1) to regenerate the manifests. These checks verify the generator and HTTP server. Scheduled crawl counts and indexing performance require later phases.
 
 ## Workloads
 

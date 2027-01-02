@@ -17,6 +17,7 @@ try {
     $unformatted = gofmt -l cmd internal migrations
     if ($LASTEXITCODE -ne 0 -or $unformatted) { throw "Check Go formatting in $unformatted" }
     Invoke-KhoojCheck docker compose config --quiet
+    Invoke-KhoojCheck docker compose -f compose.fixture.yaml config --quiet
     Invoke-KhoojCheck docker compose --profile search --profile monitoring config --quiet
     Invoke-KhoojCheck go mod verify
     Invoke-KhoojCheck go vet ./...

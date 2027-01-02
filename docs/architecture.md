@@ -23,6 +23,10 @@ Serial startup on a 16 GB developer laptop is preferable to swapping. Start with
 
 The Go API keeps liveness independent of the data plane. Readiness uses pgx for the initial schema and live collection check, go-redis for authenticated PING and franz-go for authenticated Kafka metadata. Only the configured loopback listener is accepted for Kafka connections. A missing local control token also degrades readiness. Neither optional profile gates core operation. The UI polls both endpoints and presents only known check names. See the [HTTP contract](api.md#process-health) and [failure drill](../scripts/test-recovery.ps1).
 
+## Isolated fixture server
+
+The [fixture Compose project](../compose.fixture.yaml) uses a read-only container with no network interface beyond loopback, no published ports, no mounted credentials and no Linux capabilities. Inside it the server binds to `127.0.0.1:8787`. The verifier connects only to that numeric address. It selects virtual hosts from generated URLs, disables ambient proxy routing and never follows redirects. An HTTP caller cannot change the preset, seed or network destination. The [fixture graph](benchmarks.md#fixture-manifests) is independent of the live API and its dependencies.
+
 ## Proposed repository layout
 
 ```text

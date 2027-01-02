@@ -1,6 +1,6 @@
 # Defect ledger
 
-No verified application defects are open after the [P00.3 checks](tasks.md#verification-history). The planned service outages produced the expected readiness responses and recovered without an API restart.
+No verified application defects are open after the [P01.1 checks](tasks.md#verification-history). Both fixture presets recovered with identical responses after restart. The live stack tests used a temporary Prometheus port because another project occupied 19090.
 
 ## Triage
 

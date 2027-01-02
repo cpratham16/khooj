@@ -22,6 +22,10 @@ All four implemented routes accept GET and HEAD. The API accepts only `127.0.0.1
 
 The remaining job, search and event contracts are planned.
 
+## Synthetic HTTP origins
+
+P01.1 adds no route to the control API. The [separate fixture server](architecture.md#isolated-fixture-server) accepts GET and HEAD on exact paths from the generated manifest for four virtual hosts, `fruit.khooj.test`, `wildlife.khooj.test`, `go.khooj.test` and `java.khooj.test`. Unknown hosts return 403, unlisted paths return 404, unsupported methods return 405 and query parameters return 400. Redirect locations come only from the generated graph. The CLI emits the manifest locally. Job submission and fixture selection through the dashboard are still planned.
+
 ## Create a mixed job
 
 POST /api/v1/jobs → 201. This is a payload example, not permission to crawl these sites. Recheck policy for each origin.

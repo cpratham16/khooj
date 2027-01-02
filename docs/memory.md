@@ -1,12 +1,12 @@
 # Session handoff
 
-**Last update** · 2026-12-30 · P00.2 published on main at `afc130d`. P00.3 verified locally.
+**Last update** · 2027-01-02 · P00.3 published on main at `26fe5f9`. P01.1 verified locally.
 
-**Next** · P01.1. Generate the deterministic 200-page and 20-page fixture presets. Verify identical manifest digests for the same seed and version, and reach all four topic roots without external DNS.
+**Next** · P01.2. Write table tests for fragments, ports, tracking parameters, path case, meaningful queries, loops and identical text at different URLs. Then implement normalization and parsing. Preserve the different links on the two aliases in the edge preset.
 
-The [README](../README.md) covers local setup, verification and opt-in outage tests. [Liveness and readiness](api.md#process-health) feed the dashboard status strip and Diagnostics. The local Khooj database is initialized. Retain the existing secrets folder with the named volumes.
+The [fixture command](../cmd/fixture/main.go) and [generator](../internal/fixture) serve only synthetic pages. Use [the fixture script](../scripts/test-fixtures.ps1) to reproduce both v1 manifests without enabling any public fetch path. The Docker fixture uses a separate network namespace with loopback only. No API job submission, crawling or indexing was added. Keep generated files under ignored reports/.
 
-[Verification history](tasks.md#verification-history) includes all four API routes, individual and simultaneous outages, recovery, credential rejection, disposable database checks, Linux race tests and the dashboard. The Windows host ran Linux race tests in Docker. Native WSL2 execution was skipped. [BUG-001](bugs.md#closed-defects) remains closed.
+See [verification history](tasks.md#verification-history) and [the preset contracts](benchmarks.md#fixture-manifests). The default Prometheus port 19090 was occupied, so a temporary Compose override bound that service to 127.0.0.1 on port 19190 for testing. The final API checks ran on 8080. The checked-in ports are unchanged. All Khooj test services are stopped. Retain the ignored secrets folder alongside the named volumes.
 
 ## Decisions to preserve
 

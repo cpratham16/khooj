@@ -1,6 +1,34 @@
 # Khooj
 
-Khooj is a local web crawler and keyword search project. The current build includes a Go API, React dashboard, local infrastructure and a database migration runner. Crawling and indexing are planned in [the implementation plan](docs/implementation-plan.md).
+Khooj is a local web crawler and keyword search project. The current build includes a Go API, React dashboard, local infrastructure, a database migration runner and two synthetic websites for offline tests. Crawling and indexing are planned in [the implementation plan](docs/implementation-plan.md).
+
+## Offline fixtures
+
+Use PowerShell 7 at the repository root with Docker Desktop running Linux containers. The fixture project runs independently of the dashboard and database.
+
+```powershell
+./scripts/test-fixtures.ps1
+```
+
+The script builds a fixture image and runs each preset in a separate loopback-only container. It compares two seed-42 manifests byte for byte, verifies GET and HEAD for every URL, saves `demo.json` and `edge.json` under an ignored `reports/fixtures-*` directory, then removes its test containers. The first build needs the Go 1.26.12 Bookworm base image. The generator uses only the standard library.
+
+| Preset | URLs | Successful HTML responses | Distinct text groups | HTML links |
+|---|---:|---:|---:|---:|
+| `demo` | 200 | 200 | 200 | 2,000 |
+| `edge` | 20 | 17 | 16 | 40 |
+
+To inspect one preset, use the same preset and seed in all three commands. The environment settings select the server and its health check. The manifest and verification commands accept explicit flags.
+
+```powershell
+$env:KHOOJ_PRESET = 'edge'
+$env:KHOOJ_SEED = '42'
+docker compose -f compose.fixture.yaml up -d --build --wait
+docker compose -f compose.fixture.yaml exec -T fixture /fixture manifest -preset edge -seed 42
+docker compose -f compose.fixture.yaml exec -T fixture /fixture verify -preset edge -seed 42
+docker compose -f compose.fixture.yaml down
+```
+
+For a manifest alone, run `go run ./cmd/fixture manifest -preset demo -seed 42`. The command writes compact JSON to stdout and the SHA-256 digest to stderr. See [fixture expectations](docs/benchmarks.md#fixture-manifests) for the graph, response classes and versioned checksums.
 
 ## Run locally
 

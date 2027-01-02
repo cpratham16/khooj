@@ -1,0 +1,19 @@
+name: khooj-fixture
+services:
+  fixture:
+    build:
+      context: .
+      dockerfile: deploy/fixture/Dockerfile
+      network: none
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["serve", "-preset", "${KHOOJ_PRESET:-demo}", "-seed", "${KHOOJ_SEED:-42}"]
+    healthcheck:
+      test: ["CMD", "/fixture", "verify", "-preset", "${KHOOJ_PRESET:-demo}", "-seed", "${KHOOJ_SEED:-42}"]
+      interval: 60s
+      start_period: 15s
+      start_interval: 2s
+      timeout: 30s
+      retries: 3
