@@ -30,6 +30,14 @@ The local database owner `khooj` has no superuser, role creation or database cre
 | rank_runs | id PK, job_id FK, graph_digest, damping, iteration_count, residual, converged | Freeze graph parameters. Save final computed run separately from UI experiments. |
 | ranks | run_id FK, document_id FK, score double precision | PK (run_id,document_id). Nonnegative scores, validate mass before publishing. |
 
+## Offline identity rules
+
+[URL keys](../internal/urlkey/urlkey.go) accept HTTP(S) references up to 8,192 bytes before and after resolution. Convert Unicode hostnames with IDNA, resolve literal dot segments, default an empty path to `/` and remove default ports and fragments. Strip only the case-sensitive decoded names `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `gclid` and `fbclid`. Keep all remaining fields in their original order and encoding. Reject credentials, invalid ports, malformed escapes and ambiguous backslashes. A key does not authorize network access.
+
+The [parser](../internal/parser/parser.go) expects successful UTF-8 HTML up to 5 MiB after decompression. Use only the first head base with an href and fall back to the source URL if it is invalid or changes origin. Collapse body whitespace and insert boundaries around block elements. Skip hidden subtrees, scripts, styles, templates, noscript and iframe content. CSS and JavaScript are not evaluated. Title and description stay separate from visible text. Compare both the text SHA-256 and the full nonempty text for exact duplicates.
+
+Inspect the first 500 visible anchors with an href per source. Flag additional anchors as truncated and continue extracting text. Preserve self-links. Combine repeated targets in first-seen order with their occurrence count and a UTF-8 anchor sample of at most 160 bytes. An edge permits following when at least one occurrence allows it and the page has no robots nofollow directive. Keep noindex and nofollow flags for the caller. P01.2 computes these values in memory. Durable writes begin in P01.3.
+
 ## Indexes and invariants
 
 - Queue lookup on frontier(job_id,state,due_at,priority) and partial lease index on lease_until where state is leased. Add edges(target_url_id), fetches(job_id,outcome), urls(host), schedules(next_run) where enabled and pending outbox(due_at) where published_at is null.

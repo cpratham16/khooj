@@ -1,10 +1,12 @@
 # Session handoff
 
-**Last update** · 2027-01-02 · P00.3 published on main at `26fe5f9`. P01.1 verified locally.
+**Last update** · 2027-01-02 · P01.1 published on main at `fd170fa`. P01.2 verified locally.
 
-**Next** · P01.2. Write table tests for fragments, ports, tracking parameters, path case, meaningful queries, loops and identical text at different URLs. Then implement normalization and parsing. Preserve the different links on the two aliases in the edge preset.
+**Next** · P01.3. Start with single-worker FIFO tests for seed order, caps of 1, 100 and 200, depth, and a smaller graph ending in `frontier_empty`. Keep the worker fixture-only. Persist jobs, fetches, per-source edges and compressed documents. Reject public input until P02.
 
-The [fixture command](../cmd/fixture/main.go) and [generator](../internal/fixture) serve only synthetic pages. Use [the fixture script](../scripts/test-fixtures.ps1) to reproduce both v1 manifests without enabling any public fetch path. The Docker fixture uses a separate network namespace with loopback only. No API job submission, crawling or indexing was added. Keep generated files under ignored reports/.
+The [URL resolver](../internal/urlkey) and [HTML parser](../internal/parser) use `golang.org/x/net` v0.65.0 for IDNA and HTML. This raised the indirect x/text dependency to v0.45.0. The standalone fixture still builds offline with the standard library. [Identity rules](DATABASE_SCHEMA.md#offline-identity-rules) describe same-origin bases, query preservation, extraction and limits. URL normalization does not grant fetch permission. No API, persistence or dashboard contract changed.
+
+Run `go test -count=1 -v ./internal/urlkey ./internal/parser` and [the Docker script](../scripts/test-fixtures.ps1) to reproduce the seed-42 checks. Demo produced 200 distinct texts and 2,000 links. Edge produced 17 HTML pages, 16 texts and 40 links. Keep both outgoing edges of aliases 4 and 8. The empty-query and Unicode sample regressions are [closed](bugs.md#closed-defects). Static HTML extraction does not evaluate CSS or JavaScript. No public fetch or container OS scan ran.
 
 See [verification history](tasks.md#verification-history) and [the preset contracts](benchmarks.md#fixture-manifests). The default Prometheus port 19090 was occupied, so a temporary Compose override bound that service to 127.0.0.1 on port 19190 for testing. The final API checks ran on 8080. The checked-in ports are unchanged. All Khooj test services are stopped. Retain the ignored secrets folder alongside the named volumes.
 

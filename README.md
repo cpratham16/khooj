@@ -1,6 +1,6 @@
 # Khooj
 
-Khooj is a local web crawler and keyword search project. The current build includes a Go API, React dashboard, local infrastructure, a database migration runner and two synthetic websites for offline tests. Crawling and indexing are planned in [the implementation plan](docs/implementation-plan.md).
+Khooj is a local web crawler and keyword search project. The current build includes a Go API, React dashboard, local infrastructure, a database migration runner, two offline fixture datasets and a static HTML parser. Crawling and indexing are planned in [the implementation plan](docs/implementation-plan.md).
 
 ## Offline fixtures
 
@@ -16,6 +16,14 @@ The script builds a fixture image and runs each preset in a separate loopback-on
 |---|---:|---:|---:|---:|
 | `demo` | 200 | 200 | 200 | 2,000 |
 | `edge` | 20 | 17 | 16 | 40 |
+
+Run the URL and HTML tests from the repository root with Go 1.26.12. The first run downloads the pinned modules. The tests pass HTTP requests directly to the fixture handler, so they need neither Docker nor public DNS.
+
+```powershell
+go test -count=1 -v ./internal/urlkey ./internal/parser
+```
+
+Look for the two totals from [TestFixtureIdentity](internal/parser/fixture_test.go). It compares every source, HTML link, title, description and normalized body against the seed-42 expectations. The edge fixture's two identical documents retain their different links. The URL keys here identify pages only. They do not enable public fetching.
 
 To inspect one preset, use the same preset and seed in all three commands. The environment settings select the server and its health check. The manifest and verification commands accept explicit flags.
 

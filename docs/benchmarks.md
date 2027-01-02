@@ -4,7 +4,9 @@
 
 ## Fixture manifests
 
-The [fixture command](../cmd/fixture/main.go) generates version `v1`. A manifest contains the version, preset, seed, four roots and an ordered page list. The roots are the fruit, wildlife, Go and Java hosts under `khooj.test`. Each page records the URL, HTTP status, ordered links, byte length and body SHA-256. A successful document has a content group, title and description where present. Redirects have a separate location. Group labels describe expected equality of visible text within that preset. They do not substitute for the future parser's hashes.
+The [fixture command](../cmd/fixture/main.go) generates version `v1`. A manifest contains the version, preset, seed, four roots and an ordered page list. The roots are the fruit, wildlife, Go and Java hosts under `khooj.test`. Each page records the URL, HTTP status, ordered links, byte length and body SHA-256. A successful document has a content group, title and description where present. Redirects have a separate location. Group labels describe expected equality of visible text within that preset.
+
+Run `go test -count=1 -v -run '^TestFixtureIdentity$' ./internal/parser` to check those labels against the extracted text. The [test](../internal/parser/fixture_test.go) normalizes a variant of each URL with mixed case, an explicit default port, a tracking key and a fragment. It checks the response digest, then compares the independently expected body text and its SHA-256, metadata, ordered edges and group membership for every successful page. It counts redirects and missing responses separately.
 
 The checksum covers exactly the emitted UTF-8 JSON bytes without a BOM or trailing newline. Pages are interleaved by topic. For seed 42 the following checksums are pinned in [TestPresets](../internal/fixture/corpus_test.go).
 
